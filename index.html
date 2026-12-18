@@ -55,6 +55,7 @@ h2{font-size:1.1rem;margin:4px 0 6px}
 <div id="st" role="status"></div>
 <div class="box mu">Mottakere: <span id="rc"></span>. Middag legges inn kl. 16.00.</div>
 <div class="box"><details><summary>Innstillinger</summary>
+<label class="mu">Mottakere, e-postadresser adskilt med komma<input type="text" id="ml" autocomplete="off"></label>
 <label class="mu">Microsoft Client ID (fra Entra-appregistrering)<input type="text" id="cid" autocomplete="off"></label>
 <label class="mu">Oppdater retter og Fast inventar fra Excel<br><input type="file" id="xl" accept=".xlsx"></label>
 </details></div>
@@ -78,7 +79,6 @@ h2{font-size:1.1rem;margin:4px 0 6px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 const D0={"dishes": [["Biff og fløtegratinerte poteter", ["Biff", "Fløtepoteter fryst", "Matfløte", "Champingjong", "Hvitløk", "Gullrøtter", "Brokkoli"]], ["Biff og potetbåter", ["Biff", "Poteter", "Matfløte", "Champingjong", "Hvitløk", "Gullrøtter", "Cherry tomater"]], ["Chicken nuggets", ["Chicken nuggets", "Ris", "Fersk kinesisk wok"]], ["Crispy chicken", ["Kylling filet", "Crispy chicken", "Tacolefser", "Salsa", "Revet ost", "Avokado", "Rømme", "Salat", "Mais"]], ["Fajta", ["Kylling filet", "G.F. Pitabrød", "Salsa", "Revet ost", "Avokado", "Chilli", "Lime", "Hvitløk", "Rømme", "Holiday-dip", "Fajitakrydder", "Salat", "Mais"]], ["Fiskegrateng", ["Fiskegrateng", "Poteter", "Gullrøtter"]], ["Fiskepinner og makaroni", ["G.F. Fiskepinner", "G.F. Makaroni", "Brokkoli"]], ["Grandiosa", ["G.F. Grandiosa", "Chorizo", "Pizzaskinke"]], ["Grill, hamburger og hotdog", ["Burger", "Grillpølser", "Salat", "G.F. hamburgerbrød", "G.F. pølsebrød", "Burgerost"]], ["Grill, svin", ["Marinert svinekjøtt", "Potetsalat", "Salat", "Poteter"]], ["Halvferdig pizza", ["G.F. Pizzabunn", "Pizzasaus", "Pizzaskinke", "Chorizo", "Revet ost", "Mais"]], ["Hamburger", ["Burger", "Salat", "G.F. hamburgerbrød", "Burgerost"]], ["Hot dog", ["Wiener pølser", "Hot dog brød"]], ["Ingen middag", []], ["Ishavsburger", ["Fiskeburger", "Salat", "G.F. hamburgerbrød"]], ["Isushi", []], ["Kalkun og føltegratinerte poteter", ["Kalkun filet", "Fløtepoteter fryst", "Vårløk", "Matfløte", "Champingjong", "Hvitløk", "Gullrøtter"]], ["Kalkunwrap", ["Kalkun filet", "Avokado", "Tacolefser", "Hvitløk", "Rømme", "Mango", "Salat", "Mais"]], ["Karbonader", ["Gilde karbonader"]], ["Kjøttboller og fløtegratinerte poteter", ["Kjøttboller", "Fløtepoteter fryst"]], ["Kjøttboller og Pommes Frites", ["Kjøttboller", "Pomfri", "Bernaisesaus"]], ["Kjøttboller og potetstappe", ["Kjøttboller", "Potetmos fryst", "Fløtesaus"]], ["Kjøttdeig og spagetti", ["Kjøttdeig", "G.F. Spagetti", "Spagettisaus"]], ["Kjøttkaker", ["Kjøttkaker Gilde", "Poteter", "Gullrøtter", "Brokkoli"]], ["Kjøttpølser og rotgrønsaker", ["Kjøttpølse", "Rotgrønnsaker"]], ["Kylling med Bacon og Brie", ["Kylling filet", "Bacon", "Brie ost", "Ris"]], ["Kylling med fløtegratinerte poteter", ["Kylling filet", "Fløtepoteter fryst", "Matfløte", "Champingjong", "Hvitløk"]], ["Kyllingfilet i form", ["Kylling filet", "Matfløte", "Karri", "Eddik", "Ris"]], ["Kyllingfilet med poteter", ["Kylling filet", "Poteter", "Gullrøtter"]], ["Kyllingfilet med ris", ["Kylling filet", "Ris"]], ["Kyllingklubber m. ris", ["Kyllingklubber", "Ris", "Bernaisesaus"]], ["Laks & pomfri", ["Laksefillet fryst", "Pomfri", "Gullrøtter", "Brokkoli", "Søtpotet pomfri"]], ["Lasagne", ["G.F. lasagne", "Kjøttdeig", "Salat", "Fetaost"]], ["Løvbiff & Pommes Frites", ["Løvbiff", "Pomfri"]], ["Løvbiff i Pita", ["Løvbiff", "G.F. Pitabrød"]], ["Meksikansk gryte", ["Kjøttdeig", "Toro Meksikansk gryte", "Salsa", "Rømme", "Tortillachips"]], ["Nachos", ["Kjøttdeig", "Tortillachips", "Salsa", "Revet ost", "Mais", "Tacokrydder"]], ["Pasta carbonara", ["Flagetti", "Pizzaskinke", "Brokkoli", "G.F. Fiskepinner"]], ["Pinnekjøtt", ["Pinnekjøtt", "Kålrabi", "Surkål", "Poteter", "Matfløte", "Middagspølse"]], ["Pizza", ["Pizzasaus", "Pizzaskinke", "Chorizo", "Revet ost", "Mais", "Rømme"]], ["Pizza bacon", ["Kjøttdeig", "Smårett bacon", "Pizzasaus", "Revet ost", "Pizzaskinke", "Pepperoni"]], ["Pizza taco", ["Kjøttdeig", "Tortillachips", "Pizzasaus", "Revet ost", "Mais", "Pizzaskinke", "Chorizo"]], ["Pølsegrateng", ["Kjøttpølse", "G.F. Makaroni", "Pesto"]], ["Pølsegrateng (2)", ["Kjøttpølse", "G.F. Makaroni", "Pesto", "Matfløte"]], ["Pølsestapp", ["Kjøttpølse", "Potetstappe fryst", "Gullrøtter", "Brokkoli", "Matfløte"]], ["Quesedillas", ["Kylling smårett", "GF tacolefser", "Fajita-krydder", "Salsa", "Mais", "Revet ost"]], ["Rester", []], ["Røkelaks og pasta", ["Røykelaks side", "Flagetti"]], ["Servelat og pasta", ["Servelatpølse", "Pastaskruer", "Fersk kinesisk wok"]], ["Svinekjøtt m. rotgrønnsaker og soppstuing", ["Marinert Svinekjøtt", "Rotgrønnsaker", "Champingjong", "Matfløte", "Poteter"]], ["Svineribbe", ["Svineribbe", "Poteter", "Rosenkål", "Surkål"]], ["Svinesteik", ["Svinesteik", "Surkål", "Rotgrønnsaker", "Champingjong", "Matfløte", "Poteter"]], ["Taco", ["Kjøttdeig", "Tortillachips", "Salsa", "Revet ost", "Avokado", "Chilli", "Lime", "Hvitløk", "Rømme", "Holiday-dip", "Tacokrydder", "Salat", "Mais", "Tacolefser", "GF tacolefser"]], ["Tandori kyllinggryte", ["Kylling filet", "Toro Tandori gryte", "Creme Fraiche", "Ris"]]], "inv": [["Tomat", 4, "stk"], ["Rødløk", 1, "stk"], ["Paprika", 2, "stk"], ["Agurk", 1, "stk"], ["Druer", 1, "pk"], ["Bananer", 4, "stk"], ["Hvitost", 1, "pk"], ["Brunost", 1, "pk"], ["Majones", 1, "pk"], ["Italiensk salat", 1, "pk"], ["Baconpostei", 1, "pk"], ["Leverpostei", 1, "pk"], ["Hvitløks dressing", 1, "pk"], ["Skinke", 5, "pk"], ["Brød", 4, "stk"], ["Polarbrød", 1, "pk"], ["Pomfri", 1, "pk"], ["Suketter", 1, "pk"], ["Kaffe", 2, "pk"], ["Melk stor", 1, "pk"], ["Rømme", 1, "pk"], ["Matfløte", 1, "pk"], ["Youghurt vanilje", 3, "pk"], ["Smootie banan", 2, "stk"], ["Smootie jordbær", 2, "stk"], ["Krem spruteflaske", 1, "stk"], ["Gjær", 2, "pk"], ["Margarin", 1, "pk"], ["Smør", 1, "pk"], ["Cottage cheese", 2, "pk"], ["Egg", 2, "pk"], ["Skinkeost", 1, "pk"], ["Øl", 1, "stk"], ["Cider", 1, "stk"], ["Pepsi max bokser", 1, "stk"], ["Boblevann", 1, "stk"], ["Chips", 1, "pk"], ["Ostepop", 1, "pk"], ["Toalettpapir", 1, "pk"], ["Tørkerull", 1, "pk"], ["Zalo", 1, "pk"], ["Bakepapir", 1, "pk"], ["Aluminiumsfolie", 1, "pk"], ["Brødposer", 1, "pk"], ["Hundeposer", 1, "pk"], ["Appelsinjuice", 3, "stk"], ["Eplejuice", 1, "stk"], ["Nugatti rød", 1, "pk"], ["Nugatti blå", 1, "pk"], ["Peanøttsmør", 1, "pk"], ["Sætre kjeks", 1, "pk"], ["Honning", 1, "pk"], ["Vita olje", 1, "pk"], ["Ketshup", 1, "pk"], ["Sursøt saus", 1, "pk"], ["GF frokostblanding", 1, "pk"], ["Havregryn", 1, "pk"], ["GF nudler", 2, "pk"], ["Baguetter glutenfri", 3, "pk"], ["Semper fin", 3, "pk"], ["Sukker", 1, "pk"], ["Intimsåpe", 1, "pk"], ["Dusjsåpe", 1, "pk"], ["Tannkrem", 1, "pk"], ["Munnskyllevann", 1, "pk"], ["Håndsåpe", 1, "pk"], ["Sminke servietter", 1, "pk"], ["Deo Viggo", 1, "stk"], ["Deo Elisabeth", 1, "stk"], ["Deo Linni", 1, "stk"], ["Vitaminer", 1, "pk"], ["Trankapsler", 1, "pk"], ["Vitaminbjørner", 1, "pk"], ["Snax", 1, "stk"]]};
-const MAIL=["viggofaeroy82@hotmail.com","elisabeth_bauge@hotmail.com"];
 const DAYS=["Mandag","Tirsdag","Onsdag","Torsdag","Fredag","Lørdag","Søndag"];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -86,7 +86,7 @@ const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){retu
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let D=ld("hl_data",D0);
 let S=ld("hl",{date:"",menu:{},have:{},bought:{},qty:{},cid:"",tab:"menu",ord:{}});
-S.ord=S.ord||{};
+S.ord=S.ord||{};S.mail=S.mail||[];
 let app=null;
 const save=()=>sv("hl",S);
 const p2=n=>String(n).padStart(2,"0");
@@ -157,6 +157,8 @@ document.addEventListener("pointerup",endDrag);
 document.addEventListener("pointercancel",endDrag);
 
 $("#date").addEventListener("change",e=>{S.date=e.target.value;save();render()});
+const rc=()=>{$("#rc").textContent=S.mail.length?S.mail.length+" lagret i denne nettleseren":"ingen lagt inn ennå, se Innstillinger"};
+$("#ml").addEventListener("change",e=>{S.mail=e.target.value.split(/[,;\s]+/).filter(x=>/^\S+@\S+\.\S+$/.test(x));e.target.value=S.mail.join(", ");save();rc()});
 $("#cid").addEventListener("change",e=>{S.cid=e.target.value.trim();app=null;save()});
 
 function parse(wb){
@@ -189,6 +191,7 @@ $("#send").addEventListener("click",async()=>{
   const dm=Object.fromEntries(D.dishes),s0=new Date(S.date+"T12:00:00");
   const plan=DAYS.map((_,i)=>[i,S.menu[i]]).filter(([i,d])=>d&&d!=="Ingen middag");
   if(!plan.length){st.textContent="Ingen middager er valgt.";st.className="err";return}
+  if(!S.mail.length){st.textContent="Legg inn mottakere under Innstillinger.";st.className="err";return}
   btn.disabled=true;st.textContent="Logger inn …";
   try{
     const t=await token();let n=0;
@@ -196,7 +199,7 @@ $("#send").addEventListener("click",async()=>{
       const day=iso(add(s0,i));
       const ev={subject:"Middag: "+d,body:{contentType:"text",content:"Ingredienser: "+((dm[d]||[]).join(", ")||"ingen")},
         start:{dateTime:day+"T16:00:00",timeZone:"W. Europe Standard Time"},end:{dateTime:day+"T17:00:00",timeZone:"W. Europe Standard Time"},
-        attendees:MAIL.map(a=>({emailAddress:{address:a},type:"required"}))};
+        attendees:S.mail.map(a=>({emailAddress:{address:a},type:"required"}))};
       const r=await fetch("https://graph.microsoft.com/v1.0/me/events",{method:"POST",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(ev)});
       if(!r.ok)throw Error("Outlook svarte "+r.status+" for "+dn(add(s0,i)).toLowerCase()+".");
       n++;st.textContent="Sender … "+n+" av "+plan.length;
@@ -210,19 +213,20 @@ $("#done").addEventListener("click",async()=>{
   const st=$("#sst"),btn=$("#done");st.className="mu";
   const left=combined().filter(it=>!S.have[it.k]&&qty(it)>0&&!S.bought[it.k]);
   if(!left.length){st.textContent="Alt er handlet. Ingen e-post sendt.";return}
+  if(!S.mail.length){st.textContent="Legg inn mottakere under Innstillinger.";st.className="err";return}
   btn.disabled=true;st.textContent="Logger inn …";
   try{
     const t=await token(),os=ordIdx("shop");
     left.sort((a,b)=>os(a)-os(b));
     const text="Disse varene ble ikke handlet:\n\n"+left.map(it=>"- "+it.name+" ("+qty(it)+" "+it.u+")").join("\n");
     const r=await fetch("https://graph.microsoft.com/v1.0/me/sendMail",{method:"POST",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},
-      body:JSON.stringify({message:{subject:"Disse varene må handles senere",body:{contentType:"Text",content:text},toRecipients:MAIL.map(a=>({emailAddress:{address:a}}))},saveToSentItems:true})});
+      body:JSON.stringify({message:{subject:"Disse varene må handles senere",body:{contentType:"Text",content:text},toRecipients:S.mail.map(a=>({emailAddress:{address:a}}))},saveToSentItems:true})});
     if(!r.ok)throw Error("Outlook svarte "+r.status+".");
     st.textContent="E-post sendt med "+left.length+" varer."
   }catch(x){st.textContent=x.message||"Sending mislyktes.";st.className="err"}
   btn.disabled=false;
 });
 
-$("#date").value=S.date;$("#cid").value=S.cid;$("#rc").textContent=MAIL.join(" og ");
+$("#date").value=S.date;$("#cid").value=S.cid;$("#ml").value=S.mail.join(", ");rc();
 render();
 </script></main></body></html>
