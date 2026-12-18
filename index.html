@@ -32,6 +32,7 @@ li.drag{opacity:.55;background:var(--bg)}
 i{font-style:normal;font-size:.75rem;background:var(--ln);border-radius:6px;padding:1px 6px;margin-left:6px;color:var(--mu)}
 .go{width:100%;padding:13px;border:0;border-radius:10px;background:var(--ac2);color:#fff;font-weight:700;font-size:1rem;font-family:inherit;margin-top:8px}
 .go:disabled{opacity:.6}
+.sec{background:var(--cd);color:var(--tx);border:1px solid var(--ln)}
 .mu{color:var(--mu);font-size:.9rem}
 #st{margin-top:8px;min-height:1.4em}
 .err{color:var(--ac2)}
@@ -52,6 +53,7 @@ h2{font-size:1.1rem;margin:4px 0 6px}
 <p id="wk" class="mu"></p></div>
 <div class="box" id="days"></div>
 <button class="go" id="send">Send menyen til Outlook</button>
+<button class="go sec" id="reset">Reset lister</button>
 <div id="st" role="status"></div>
 <div class="box mu">Mottakere: <span id="rc"></span>. Middag legges inn kl. 16.00.</div>
 <div class="box"><details><summary>Innstillinger</summary>
@@ -225,6 +227,12 @@ $("#done").addEventListener("click",async()=>{
     st.textContent="E-post sendt med "+left.length+" varer."
   }catch(x){st.textContent=x.message||"Sending mislyktes.";st.className="err"}
   btn.disabled=false;
+});
+
+$("#reset").addEventListener("click",()=>{
+  if(!confirm("Fjerne alle avkryssinger i Samlet liste og Handleliste?"))return;
+  S.have={};S.bought={};save();render();
+  $("#st").textContent="Alle avkryssinger er fjernet.";$("#st").className="";
 });
 
 $("#date").value=S.date;$("#cid").value=S.cid;$("#ml").value=S.mail.join(", ");rc();
