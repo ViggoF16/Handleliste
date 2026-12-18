@@ -180,7 +180,7 @@ $("#xl").addEventListener("change",async e=>{
 
 async function token(){
   if(!S.cid)throw Error("Legg inn Client ID under Innstillinger.");
-  app=app||new msal.PublicClientApplication({auth:{clientId:S.cid,authority:"https://login.microsoftonline.com/common",redirectUri:location.origin+location.pathname},cache:{cacheLocation:"localStorage"}});
+  app=app||new msal.PublicClientApplication({auth:{clientId:S.cid,authority:"https://login.microsoftonline.com/consumers",redirectUri:location.origin+location.pathname},cache:{cacheLocation:"localStorage"}});
   const req={scopes:["Calendars.ReadWrite","Mail.Send"]},acc=app.getAllAccounts()[0];
   try{if(!acc)throw 0;return(await app.acquireTokenSilent({...req,account:acc})).accessToken}
   catch(e){return(await app.loginPopup(req)).accessToken}
