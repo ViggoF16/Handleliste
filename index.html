@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="nb"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Handleliste</title>
+<style>
+:root{--bg:#eef3f1;--cd:#fff;--tx:#12302b;--mu:#587069;--ac:#0f6b5c;--ac2:#e8503a;--ln:#d3dfdb;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1a18;--cd:#162624;--tx:#e6f1ee;--mu:#8fa8a1;--ac:#4cc3ab;--ac2:#ff7d68;--ln:#27403b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;padding:env(safe-area-inset-top) 0 40px}
+main{max-width:640px;margin:0 auto;padding:0 14px}
+h1{font:800 2rem/1.1 "Avenir Next",system-ui,sans-serif;letter-spacing:-.03em;margin:22px 0 4px}
+h1 b{color:var(--ac2)}
+.sub{color:var(--mu);margin:0 0 14px}
+nav{display:flex;gap:6px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+nav button{flex:1;padding:10px 6px;border:1px solid var(--ln);background:var(--cd);color:var(--tx);border-radius:10px;font:inherit;font-weight:600}
+nav button[aria-selected=true]{background:var(--ac);border-color:var(--ac);color:#fff}
+nav button:focus-visible,input:focus-visible,select:focus-visible,.go:focus-visible{outline:3px solid var(--ac2);outline-offset:1px}
+section{display:none}section.on{display:block}
+.box{background:var(--cd);border:1px solid var(--ln);border-radius:12px;padding:12px;margin:10px 0}
+input[type=date],select,.q{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:8px}
+.day{display:grid;grid-template-columns:96px 1fr;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--ln)}
+.day:last-child{border:0}.day span{font-weight:700}.day small{display:block;color:var(--mu);font-weight:400}
+.day select{width:100%;min-width:0}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:22px 28px 1fr 64px 38px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--ln)}
+li input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac)}
+li.done .nm{text-decoration:line-through;color:var(--mu)}
+.q{width:64px;text-align:center;padding:6px 2px}
+.u{color:var(--mu);font-size:.9rem}
+.h{cursor:grab;touch-action:none;user-select:none;text-align:center;color:var(--mu);font-size:1.4rem;line-height:1}
+li.drag{opacity:.55;background:var(--bg)}
+i{font-style:normal;font-size:.75rem;background:var(--ln);border-radius:6px;padding:1px 6px;margin-left:6px;color:var(--mu)}
+.go{width:100%;padding:13px;border:0;border-radius:10px;background:var(--ac2);color:#fff;font-weight:700;font-size:1rem;font-family:inherit;margin-top:8px}
+.go:disabled{opacity:.6}
+.mu{color:var(--mu);font-size:.9rem}
+#st{margin-top:8px;min-height:1.4em}
+.err{color:var(--ac2)}
+details summary{font-weight:600;cursor:pointer}
+details input[type=text]{width:100%;font:inherit;padding:8px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx);margin:8px 0}
+h2{font-size:1.1rem;margin:4px 0 6px}
+</style></head><body><main>
+<h1>Handle<b>liste</b></h1>
+<p class="sub">Ukemeny, varer og handletur på ett sted.</p>
+<nav role="tablist">
+<button role="tab" data-t="menu">Middagsmeny</button>
+<button role="tab" data-t="all">Samlet liste</button>
+<button role="tab" data-t="shop">Handleliste</button>
+</nav>
+
+<section id="menu">
+<div class="box"><label>Velg første dag i perioden<br><input type="date" id="date"></label>
+<p id="wk" class="mu"></p></div>
+<div class="box" id="days"></div>
+<button class="go" id="send">Send menyen til Outlook</button>
+<div id="st" role="status"></div>
+<div class="box mu">Mottakere: <span id="rc"></span>. Middag legges inn kl. 16.00.</div>
+<div class="box"><details><summary>Innstillinger</summary>
+<label class="mu">Microsoft Client ID (fra Entra-appregistrering)<input type="text" id="cid" autocomplete="off"></label>
+<label class="mu">Oppdater retter og Fast inventar fra Excel<br><input type="file" id="xl" accept=".xlsx"></label>
+</details></div>
+</section>
+
+<section id="all">
+<h2 id="ah"></h2>
+<p class="mu">Kryss av for det dere allerede har hjemme. Antall kan endres.</p>
+<div class="box"><ul id="al"></ul></div>
+</section>
+
+<section id="shop">
+<button class="go" id="done">Handletur ferdig</button>
+<div id="sst" role="status" class="mu"></div>
+<h2 id="sh"></h2>
+<p class="mu">Varene du ikke har hjemme. Kryss av når de ligger i kurven.</p>
+<div class="box"><ul id="sl"></ul></div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.3/lib/msal-browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const D0={"dishes": [["Biff og fløtegratinerte poteter", ["Biff", "Fløtepoteter fryst", "Matfløte", "Champingjong", "Hvitløk", "Gullrøtter", "Brokkoli"]], ["Biff og potetbåter", ["Biff", "Poteter", "Matfløte", "Champingjong", "Hvitløk", "Gullrøtter", "Cherry tomater"]], ["Chicken nuggets", ["Chicken nuggets", "Ris", "Fersk kinesisk wok"]], ["Crispy chicken", ["Kylling filet", "Crispy chicken", "Tacolefser", "Salsa", "Revet ost", "Avokado", "Rømme", "Salat", "Mais"]], ["Fajta", ["Kylling filet", "G.F. Pitabrød", "Salsa", "Revet ost", "Avokado", "Chilli", "Lime", "Hvitløk", "Rømme", "Holiday-dip", "Fajitakrydder", "Salat", "Mais"]], ["Fiskegrateng", ["Fiskegrateng", "Poteter", "Gullrøtter"]], ["Fiskepinner og makaroni", ["G.F. Fiskepinner", "G.F. Makaroni", "Brokkoli"]], ["Grandiosa", ["G.F. Grandiosa", "Chorizo", "Pizzaskinke"]], ["Grill, hamburger og hotdog", ["Burger", "Grillpølser", "Salat", "G.F. hamburgerbrød", "G.F. pølsebrød", "Burgerost"]], ["Grill, svin", ["Marinert svinekjøtt", "Potetsalat", "Salat", "Poteter"]], ["Halvferdig pizza", ["G.F. Pizzabunn", "Pizzasaus", "Pizzaskinke", "Chorizo", "Revet ost", "Mais"]], ["Hamburger", ["Burger", "Salat", "G.F. hamburgerbrød", "Burgerost"]], ["Hot dog", ["Wiener pølser", "Hot dog brød"]], ["Ingen middag", []], ["Ishavsburger", ["Fiskeburger", "Salat", "G.F. hamburgerbrød"]], ["Isushi", []], ["Kalkun og føltegratinerte poteter", ["Kalkun filet", "Fløtepoteter fryst", "Vårløk", "Matfløte", "Champingjong", "Hvitløk", "Gullrøtter"]], ["Kalkunwrap", ["Kalkun filet", "Avokado", "Tacolefser", "Hvitløk", "Rømme", "Mango", "Salat", "Mais"]], ["Karbonader", ["Gilde karbonader"]], ["Kjøttboller og fløtegratinerte poteter", ["Kjøttboller", "Fløtepoteter fryst"]], ["Kjøttboller og Pommes Frites", ["Kjøttboller", "Pomfri", "Bernaisesaus"]], ["Kjøttboller og potetstappe", ["Kjøttboller", "Potetmos fryst", "Fløtesaus"]], ["Kjøttdeig og spagetti", ["Kjøttdeig", "G.F. Spagetti", "Spagettisaus"]], ["Kjøttkaker", ["Kjøttkaker Gilde", "Poteter", "Gullrøtter", "Brokkoli"]], ["Kjøttpølser og rotgrønsaker", ["Kjøttpølse", "Rotgrønnsaker"]], ["Kylling med Bacon og Brie", ["Kylling filet", "Bacon", "Brie ost", "Ris"]], ["Kylling med fløtegratinerte poteter", ["Kylling filet", "Fløtepoteter fryst", "Matfløte", "Champingjong", "Hvitløk"]], ["Kyllingfilet i form", ["Kylling filet", "Matfløte", "Karri", "Eddik", "Ris"]], ["Kyllingfilet med poteter", ["Kylling filet", "Poteter", "Gullrøtter"]], ["Kyllingfilet med ris", ["Kylling filet", "Ris"]], ["Kyllingklubber m. ris", ["Kyllingklubber", "Ris", "Bernaisesaus"]], ["Laks & pomfri", ["Laksefillet fryst", "Pomfri", "Gullrøtter", "Brokkoli", "Søtpotet pomfri"]], ["Lasagne", ["G.F. lasagne", "Kjøttdeig", "Salat", "Fetaost"]], ["Løvbiff & Pommes Frites", ["Løvbiff", "Pomfri"]], ["Løvbiff i Pita", ["Løvbiff", "G.F. Pitabrød"]], ["Meksikansk gryte", ["Kjøttdeig", "Toro Meksikansk gryte", "Salsa", "Rømme", "Tortillachips"]], ["Nachos", ["Kjøttdeig", "Tortillachips", "Salsa", "Revet ost", "Mais", "Tacokrydder"]], ["Pasta carbonara", ["Flagetti", "Pizzaskinke", "Brokkoli", "G.F. Fiskepinner"]], ["Pinnekjøtt", ["Pinnekjøtt", "Kålrabi", "Surkål", "Poteter", "Matfløte", "Middagspølse"]], ["Pizza", ["Pizzasaus", "Pizzaskinke", "Chorizo", "Revet ost", "Mais", "Rømme"]], ["Pizza bacon", ["Kjøttdeig", "Smårett bacon", "Pizzasaus", "Revet ost", "Pizzaskinke", "Pepperoni"]], ["Pizza taco", ["Kjøttdeig", "Tortillachips", "Pizzasaus", "Revet ost", "Mais", "Pizzaskinke", "Chorizo"]], ["Pølsegrateng", ["Kjøttpølse", "G.F. Makaroni", "Pesto"]], ["Pølsegrateng (2)", ["Kjøttpølse", "G.F. Makaroni", "Pesto", "Matfløte"]], ["Pølsestapp", ["Kjøttpølse", "Potetstappe fryst", "Gullrøtter", "Brokkoli", "Matfløte"]], ["Quesedillas", ["Kylling smårett", "GF tacolefser", "Fajita-krydder", "Salsa", "Mais", "Revet ost"]], ["Rester", []], ["Røkelaks og pasta", ["Røykelaks side", "Flagetti"]], ["Servelat og pasta", ["Servelatpølse", "Pastaskruer", "Fersk kinesisk wok"]], ["Svinekjøtt m. rotgrønnsaker og soppstuing", ["Marinert Svinekjøtt", "Rotgrønnsaker", "Champingjong", "Matfløte", "Poteter"]], ["Svineribbe", ["Svineribbe", "Poteter", "Rosenkål", "Surkål"]], ["Svinesteik", ["Svinesteik", "Surkål", "Rotgrønnsaker", "Champingjong", "Matfløte", "Poteter"]], ["Taco", ["Kjøttdeig", "Tortillachips", "Salsa", "Revet ost", "Avokado", "Chilli", "Lime", "Hvitløk", "Rømme", "Holiday-dip", "Tacokrydder", "Salat", "Mais", "Tacolefser", "GF tacolefser"]], ["Tandori kyllinggryte", ["Kylling filet", "Toro Tandori gryte", "Creme Fraiche", "Ris"]]], "inv": [["Tomat", 4, "stk"], ["Rødløk", 1, "stk"], ["Paprika", 2, "stk"], ["Agurk", 1, "stk"], ["Druer", 1, "pk"], ["Bananer", 4, "stk"], ["Hvitost", 1, "pk"], ["Brunost", 1, "pk"], ["Majones", 1, "pk"], ["Italiensk salat", 1, "pk"], ["Baconpostei", 1, "pk"], ["Leverpostei", 1, "pk"], ["Hvitløks dressing", 1, "pk"], ["Skinke", 5, "pk"], ["Brød", 4, "stk"], ["Polarbrød", 1, "pk"], ["Pomfri", 1, "pk"], ["Suketter", 1, "pk"], ["Kaffe", 2, "pk"], ["Melk stor", 1, "pk"], ["Rømme", 1, "pk"], ["Matfløte", 1, "pk"], ["Youghurt vanilje", 3, "pk"], ["Smootie banan", 2, "stk"], ["Smootie jordbær", 2, "stk"], ["Krem spruteflaske", 1, "stk"], ["Gjær", 2, "pk"], ["Margarin", 1, "pk"], ["Smør", 1, "pk"], ["Cottage cheese", 2, "pk"], ["Egg", 2, "pk"], ["Skinkeost", 1, "pk"], ["Øl", 1, "stk"], ["Cider", 1, "stk"], ["Pepsi max bokser", 1, "stk"], ["Boblevann", 1, "stk"], ["Chips", 1, "pk"], ["Ostepop", 1, "pk"], ["Toalettpapir", 1, "pk"], ["Tørkerull", 1, "pk"], ["Zalo", 1, "pk"], ["Bakepapir", 1, "pk"], ["Aluminiumsfolie", 1, "pk"], ["Brødposer", 1, "pk"], ["Hundeposer", 1, "pk"], ["Appelsinjuice", 3, "stk"], ["Eplejuice", 1, "stk"], ["Nugatti rød", 1, "pk"], ["Nugatti blå", 1, "pk"], ["Peanøttsmør", 1, "pk"], ["Sætre kjeks", 1, "pk"], ["Honning", 1, "pk"], ["Vita olje", 1, "pk"], ["Ketshup", 1, "pk"], ["Sursøt saus", 1, "pk"], ["GF frokostblanding", 1, "pk"], ["Havregryn", 1, "pk"], ["GF nudler", 2, "pk"], ["Baguetter glutenfri", 3, "pk"], ["Semper fin", 3, "pk"], ["Sukker", 1, "pk"], ["Intimsåpe", 1, "pk"], ["Dusjsåpe", 1, "pk"], ["Tannkrem", 1, "pk"], ["Munnskyllevann", 1, "pk"], ["Håndsåpe", 1, "pk"], ["Sminke servietter", 1, "pk"], ["Deo Viggo", 1, "stk"], ["Deo Elisabeth", 1, "stk"], ["Deo Linni", 1, "stk"], ["Vitaminer", 1, "pk"], ["Trankapsler", 1, "pk"], ["Vitaminbjørner", 1, "pk"], ["Snax", 1, "stk"]]};
+const MAIL=["viggofaeroy82@hotmail.com","elisabeth_bauge@hotmail.com"];
+const DAYS=["Mandag","Tirsdag","Onsdag","Torsdag","Fredag","Lørdag","Søndag"];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let D=ld("hl_data",D0);
+let S=ld("hl",{date:"",menu:{},have:{},bought:{},qty:{},cid:"",tab:"menu",ord:{}});
+S.ord=S.ord||{};
+let app=null;
+const save=()=>sv("hl",S);
+const p2=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const dn=d=>{const s=d.toLocaleDateString("nb-NO",{weekday:"long"});return s[0].toUpperCase()+s.slice(1)};
+const fd=d=>d.toLocaleDateString("nb-NO",{day:"numeric",month:"short"});
+
+function combined(){
+  const m=new Map(),dm=Object.fromEntries(D.dishes);
+  D.inv.forEach(([n,q,u])=>m.set(n.toLowerCase(),{k:n.toLowerCase(),name:n,qty:q,u:u||"stk",m:false}));
+  Object.values(S.menu).forEach(d=>(dm[d]||[]).forEach(n=>{
+    const k=n.toLowerCase(),it=m.get(k);
+    if(it){it.qty+=1;it.m=true}else m.set(k,{k,name:n,qty:1,u:"stk",m:true});
+  }));
+  return [...m.values()].sort((a,b)=>(b.m-a.m)||a.name.localeCompare(b.name,"nb"));
+}
+const qty=it=>S.qty[it.k]!==undefined?S.qty[it.k]:it.qty;
+const row=(it,c,on)=>`<li data-k="${esc(it.k)}" class="${on?"done":""}"><span class="h" aria-label="Flytt">≡</span><input type="checkbox" data-c="${c}" data-k="${esc(it.k)}" aria-label="${esc(it.name)}"${on?" checked":""}><span class="nm">${esc(it.name)}${it.m?"<i>meny</i>":""}</span><input class="q" type="number" min="0" step="1" inputmode="numeric" data-q="${esc(it.k)}" value="${qty(it)}" aria-label="Antall ${esc(it.name)}"><span class="u">${esc(it.u)}</span></li>`;
+
+const ordIdx=l=>{const m=new Map((S.ord[l]||[]).map((k,i)=>[k,i]));return it=>m.has(it.k)?m.get(it.k):-1};
+function render(){
+  const s0=S.date?new Date(S.date+"T12:00:00"):null;
+  $("#wk").textContent=s0?"Perioden går fra "+fd(s0)+" til "+fd(add(s0,6))+".":"Velg første dag, så planlegger du sju dager frem.";
+  $("#days").innerHTML=DAYS.map((_,i)=>`<label class="day"><span>${s0?dn(add(s0,i)):"Dag "+(i+1)}${s0?`<small>${fd(add(s0,i))}</small>`:""}</span><select data-d="${i}"><option value="">Velg middag</option>${D.dishes.map(x=>`<option${S.menu[i]===x[0]?" selected":""}>${esc(x[0])}</option>`).join("")}</select></label>`).join("");
+  const L=combined();
+  const oa=ordIdx("all");$("#al").innerHTML=L.slice().sort((a,b)=>oa(a)-oa(b)).map(it=>row(it,"have",!!S.have[it.k])).join("");
+  $("#ah").textContent="Samlet liste, "+L.length+" varer";
+  const os=ordIdx("shop");const need=L.filter(it=>!S.have[it.k]&&qty(it)>0).sort((a,b)=>(!!S.bought[a.k]-!!S.bought[b.k])||(os(a)-os(b)));
+  $("#sl").innerHTML=need.map(it=>row(it,"bought",!!S.bought[it.k])).join("")||'<li class="mu">Ingenting å handle ennå.</li>';
+  $("#sh").textContent="Handleliste, "+need.filter(it=>!S.bought[it.k]).length+" igjen av "+need.length;
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===S.tab));
+  document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===S.tab));
+}
+
+document.addEventListener("change",e=>{
+  const t=e.target,ds=t.dataset;
+  if(ds.d!==undefined){if(t.value)S.menu[ds.d]=t.value;else delete S.menu[ds.d]}
+  else if(ds.c){S[ds.c][ds.k]=t.checked}
+  else if(ds.q!==undefined){S.qty[ds.q]=Math.max(0,parseInt(t.value,10)||0)}
+  else return;
+  save();render();
+});
+document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.tab=b.dataset.t;save();render();scrollTo(0,0)}});
+
+let dr=null;
+document.addEventListener("pointerdown",e=>{
+  const h=e.target.closest&&e.target.closest(".h");if(!h)return;
+  e.preventDefault();dr=h.closest("li");dr.classList.add("drag");h.setPointerCapture(e.pointerId);
+});
+document.addEventListener("pointermove",e=>{
+  if(!dr)return;
+  if(e.clientY<90)scrollBy(0,-14);else if(e.clientY>innerHeight-90)scrollBy(0,14);
+  const o=document.elementFromPoint(e.clientX,e.clientY),li=o&&o.closest("li");
+  if(!li||li===dr||li.parentNode!==dr.parentNode)return;
+  const r=li.getBoundingClientRect();
+  li.parentNode.insertBefore(dr,e.clientY<r.top+r.height/2?li:li.nextSibling);
+});
+function endDrag(){
+  if(!dr)return;
+  const ul=dr.parentNode,l=ul.id==="al"?"all":"shop";
+  dr.classList.remove("drag");dr=null;
+  const vis=[...ul.children].map(x=>x.dataset.k).filter(Boolean);
+  S.ord[l]=vis.concat((S.ord[l]||[]).filter(k=>!vis.includes(k)));
+  save();render();
+}
+document.addEventListener("pointerup",endDrag);
+document.addEventListener("pointercancel",endDrag);
+
+$("#date").addEventListener("change",e=>{S.date=e.target.value;save();render()});
+$("#cid").addEventListener("change",e=>{S.cid=e.target.value.trim();app=null;save()});
+
+function parse(wb){
+  const rows=n=>XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1}).slice(1);
+  const seen={},dishes=[];
+  rows("Middagsretter").forEach(r=>{
+    let n=String(r[0]||"").trim();if(!n)return;
+    if(seen[n]){seen[n]++;n+=" ("+seen[n]+")"}else seen[n]=1;
+    dishes.push([n,[...new Set(r.slice(1,16).map(x=>String(x||"").trim()).filter(x=>x&&x!=="Ingenting"))]]);
+  });
+  const inv=rows("Fast inventar").map(r=>[String(r[0]||"").trim(),Number(r[1])||1,String(r[2]||"stk")]).filter(r=>r[0]);
+  return{dishes,inv};
+}
+$("#xl").addEventListener("change",async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{D=parse(XLSX.read(await f.arrayBuffer()));sv("hl_data",D);render();$("#st").textContent="Retter og Fast inventar er oppdatert.";$("#st").className=""}
+  catch(x){$("#st").textContent="Kunne ikke lese filen. Trenger fanene Middagsretter og Fast inventar.";$("#st").className="err"}
+});
+
+async function token(){
+  if(!S.cid)throw Error("Legg inn Client ID under Innstillinger.");
+  app=app||new msal.PublicClientApplication({auth:{clientId:S.cid,authority:"https://login.microsoftonline.com/common",redirectUri:location.origin+location.pathname},cache:{cacheLocation:"localStorage"}});
+  const req={scopes:["Calendars.ReadWrite","Mail.Send"]},acc=app.getAllAccounts()[0];
+  try{if(!acc)throw 0;return(await app.acquireTokenSilent({...req,account:acc})).accessToken}
+  catch(e){return(await app.loginPopup(req)).accessToken}
+}
+$("#send").addEventListener("click",async()=>{
+  const st=$("#st"),btn=$("#send");st.className="";
+  if(!S.date){st.textContent="Velg første dag først.";st.className="err";return}
+  const dm=Object.fromEntries(D.dishes),s0=new Date(S.date+"T12:00:00");
+  const plan=DAYS.map((_,i)=>[i,S.menu[i]]).filter(([i,d])=>d&&d!=="Ingen middag");
+  if(!plan.length){st.textContent="Ingen middager er valgt.";st.className="err";return}
+  btn.disabled=true;st.textContent="Logger inn …";
+  try{
+    const t=await token();let n=0;
+    for(const[i,d]of plan){
+      const day=iso(add(s0,i));
+      const ev={subject:"Middag: "+d,body:{contentType:"text",content:"Ingredienser: "+((dm[d]||[]).join(", ")||"ingen")},
+        start:{dateTime:day+"T16:00:00",timeZone:"W. Europe Standard Time"},end:{dateTime:day+"T17:00:00",timeZone:"W. Europe Standard Time"},
+        attendees:MAIL.map(a=>({emailAddress:{address:a},type:"required"}))};
+      const r=await fetch("https://graph.microsoft.com/v1.0/me/events",{method:"POST",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(ev)});
+      if(!r.ok)throw Error("Outlook svarte "+r.status+" for "+dn(add(s0,i)).toLowerCase()+".");
+      n++;st.textContent="Sender … "+n+" av "+plan.length;
+    }
+    st.textContent="Ferdig: "+n+" invitasjoner sendt for "+fd(s0)+" til "+fd(add(s0,6))+".";
+  }catch(x){st.textContent=x.message||"Innlogging eller sending mislyktes.";st.className="err"}
+  btn.disabled=false;
+});
+
+$("#done").addEventListener("click",async()=>{
+  const st=$("#sst"),btn=$("#done");st.className="mu";
+  const left=combined().filter(it=>!S.have[it.k]&&qty(it)>0&&!S.bought[it.k]);
+  if(!left.length){st.textContent="Alt er handlet. Ingen e-post sendt.";return}
+  btn.disabled=true;st.textContent="Logger inn …";
+  try{
+    const t=await token(),os=ordIdx("shop");
+    left.sort((a,b)=>os(a)-os(b));
+    const text="Disse varene ble ikke handlet:\n\n"+left.map(it=>"- "+it.name+" ("+qty(it)+" "+it.u+")").join("\n");
+    const r=await fetch("https://graph.microsoft.com/v1.0/me/sendMail",{method:"POST",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},
+      body:JSON.stringify({message:{subject:"Disse varene må handles senere",body:{contentType:"Text",content:text},toRecipients:MAIL.map(a=>({emailAddress:{address:a}}))},saveToSentItems:true})});
+    if(!r.ok)throw Error("Outlook svarte "+r.status+".");
+    st.textContent="E-post sendt med "+left.length+" varer."
+  }catch(x){st.textContent=x.message||"Sending mislyktes.";st.className="err"}
+  btn.disabled=false;
+});
+
+$("#date").value=S.date;$("#cid").value=S.cid;$("#rc").textContent=MAIL.join(" og ");
+render();
+</script></main></body></html>
